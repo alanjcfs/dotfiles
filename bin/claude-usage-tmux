@@ -3,8 +3,18 @@
 # (5-hour window: percent left and time to reset; weekly window: percent left).
 #
 # Reads the rate_limits snapshot that claude/statusline-command.sh saves on
-# every Claude Code status line update. Prints nothing when there is no
-# snapshot or every window in it has already reset.
+# every Claude Code status line update. Prints nothing when no tmux pane is
+# running Claude Code, when there is no snapshot, or when every window in it
+# has already reset.
+
+# Is Claude Code running in any tmux pane? Match the program name in each
+# command line rather than tmux's #{pane_current_command}: on macOS that shows
+# the native binary's version-named file (e.g. "2.1.334"), not "claude".
+# "node .../claude" covers an npm install.
+ttys=$(tmux list-panes -a -F '#{pane_tty}' 2>/dev/null | sed 's|^/dev/||' | paste -sd, -)
+[ -n "$ttys" ] || exit 0
+ps -o args= -t "$ttys" 2>/dev/null |
+  grep -qE '^([^ ]*/)?(node [^ ]*/)?claude( |$)' || exit 0
 
 file="${CLAUDE_USAGE_FILE:-${XDG_CACHE_HOME:-$HOME/.cache}/claude-usage.json}"
 [ -r "$file" ] || exit 0

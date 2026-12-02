@@ -8,6 +8,24 @@ trap 'rm -rf "$tmp"' EXIT
 now=$(date +%s)
 fails=0
 
+# Fake tmux and ps, so tests control which panes exist and what runs in them.
+# FAKE_PS is what `ps -o args=` prints; FAKE_TMUX_FAIL makes tmux fail as it
+# does with no server running.
+mkdir "$tmp/fakebin"
+cat >"$tmp/fakebin/tmux" <<'EOF'
+#!/bin/sh
+[ -n "${FAKE_TMUX_FAIL:-}" ] && exit 1
+printf '/dev/ttys001\n/dev/ttys002\n'
+EOF
+cat >"$tmp/fakebin/ps" <<'EOF'
+#!/bin/sh
+printf '%s\n' "$FAKE_PS"
+EOF
+chmod +x "$tmp/fakebin/tmux" "$tmp/fakebin/ps"
+PATH="$tmp/fakebin:$PATH"
+export FAKE_PS="-zsh
+claude --continue"
+
 check() { # name, cache-file contents (or "" for no file), expected output
   rm -f "$tmp/usage.json"
   [ -n "$2" ] && printf '%s' "$2" >"$tmp/usage.json"
@@ -34,6 +52,25 @@ check "expired 5h window is hidden" \
 check "everything expired prints nothing" \
   "{\"five_hour\":{\"used_percentage\":99,\"resets_at\":$((now - 1))}}" \
   ""
+
+# Only show usage while a tmux pane is running Claude Code.
+snapshot="{\"five_hour\":{\"used_percentage\":42,\"resets_at\":$((now + 3*3600 + 2*60 + 30))}}"
+with_ps() { # name, fake ps output, expected
+  saved_ps=$FAKE_PS
+  FAKE_PS=$2
+  check "$1" "$snapshot" "$3"
+  FAKE_PS=$saved_ps
+}
+with_ps "no Claude pane hides usage" "-zsh
+nvim README.md" ""
+with_ps "native install (claude by path) shows usage" "-zsh
+/Users/me/.local/bin/claude" "✻ 58% 3:02"
+with_ps "npm install (node .../claude) shows usage" "node /usr/local/lib/node_modules/.bin/claude --resume" "✻ 58% 3:02"
+with_ps "claude in an argument doesn't count" "vim claude.txt
+bash /Users/me/.claude/statusline-command.sh" ""
+export FAKE_TMUX_FAIL=1
+check "no tmux server hides usage" "$snapshot" ""
+unset FAKE_TMUX_FAIL
 
 # Writer side: claude/statusline-command.sh saves rate_limits for the reader.
 statusline="$(dirname "$0")/../claude/statusline-command.sh"
