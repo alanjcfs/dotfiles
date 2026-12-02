@@ -26,6 +26,7 @@
 
     # Claude Code
     ~/.claude/CLAUDE.md: claude/CLAUDE.md
+    ~/.claude/statusline-command.sh: claude/statusline-command.sh
 
 - create:
     - ~/.local/bin

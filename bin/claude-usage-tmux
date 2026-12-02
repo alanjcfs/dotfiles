@@ -1,0 +1,23 @@
+#!/bin/sh
+# Print Claude plan usage for the tmux status line, e.g. "✻ 58% 3:02 · w 80%"
+# (5-hour window: percent left and time to reset; weekly window: percent left).
+#
+# Reads the rate_limits snapshot that claude/statusline-command.sh saves on
+# every Claude Code status line update. Prints nothing when there is no
+# snapshot or every window in it has already reset.
+
+file="${CLAUDE_USAGE_FILE:-${XDG_CACHE_HOME:-$HOME/.cache}/claude-usage.json}"
+[ -r "$file" ] || exit 0
+
+jq -r '
+  def live(w): w != null and (w.resets_at // 0) > now;
+  def left(w): 100 - (w.used_percentage // 0) | . + 0.5 | floor;
+  def hm(t): (t - now | floor) as $s
+    | ($s % 3600 / 60 | floor) as $m
+    | "\($s / 3600 | floor):\(if $m < 10 then "0" else "" end)\($m)";
+
+  [ (select(live(.five_hour)) | "\(left(.five_hour))% \(hm(.five_hour.resets_at))"),
+    (select(live(.seven_day)) | "w \(left(.seven_day))%") ]
+  | select(length > 0)
+  | "✻ " + join(" · ")
+' "$file" 2>/dev/null
