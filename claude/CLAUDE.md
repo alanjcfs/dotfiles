@@ -38,6 +38,14 @@ When making system-level changes (D-Bus calls, service modifications, package in
 - Test-driven development is preferred, explaining the feature to be tested,
   running the test, and implementing the feature to pass the test
 
+## Shell
+
+- The Bash tool runs zsh, not bash. Write zsh-compatible commands:
+  - Brace variables before a colon: `"${ref}:path"`, not `$ref:path` (zsh reads `:s`/`:h`/`:t` as modifiers).
+  - Use arrays for lists: `files=(a b c); cmd $files`. Unquoted `$var` does not word-split.
+  - Don't store commands in variables; write them inline.
+  - For a bash-only script, run it explicitly: `bash -c '...'` or `bash script.sh`.
+
 ## Commit Message Style
 
 Conventional Commits format (used for first branch commit and merges to main):
