@@ -127,7 +127,7 @@ git commit -m "feat(zsh): add new configuration"
    ```tmux
    set -g @plugin 'author/plugin-name'
    ```
-2. Reload: `tmux source ~/.tmux.conf`
+2. Reload: `tmux source ~/.config/tmux/tmux.conf`
 3. Install: `prefix + I` (Ctrl-Space + Shift-i)
 
 ### Installing Language Servers on a New Machine
