@@ -51,7 +51,7 @@ return {
 				time_format = "%H:%M",
 			},
 			disable_frontmatter = function(fname)
-			local exclude = { ["CLAUDE.md"] = true }
+			local exclude = { ["AGENTS.md"] = true }
 			return exclude[vim.fs.basename(fname)] or false
 		end,
 		preferred_link_style = "wiki",
