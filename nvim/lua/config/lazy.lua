@@ -34,6 +34,6 @@ require("lazy").setup({
   checker = {
     enabled = true, -- periodic checking for updates
     notify = true, -- notifications for updates
-    frequency = 60*60*24*7, -- frequency of checking for updates in seconds (default: 86400)
+    frequency = 60*60*24*7, -- frequency of checking for updates in seconds (default: 3600)
   },
 })
