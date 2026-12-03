@@ -70,6 +70,8 @@ znap source marlonrichert/zsh-autocomplete
 bindkey '\t' menu-complete  # Tab cycles through options without auto-accepting
 bindkey -M menuselect '\t' menu-complete  # Continue cycling in menu mode
 [[ -n "$terminfo[kcbt]" ]] && bindkey -M menuselect "$terminfo[kcbt]" reverse-menu-complete
+# Shift-Tab cycles backward; replaces zsh-autocomplete's expand-word binding
+[[ -n "$terminfo[kcbt]" ]] && bindkey "$terminfo[kcbt]" reverse-menu-complete
 bindkey -M menuselect '\r' .accept-line
 
 # Accept current selection and add "/" when slash is pressed in menu
