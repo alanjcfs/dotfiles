@@ -66,7 +66,7 @@ Personal dotfiles repository for development tools and shell environments. Desig
 - For systems without Neovim
 
 **tmux/** - Terminal multiplexer
-- Prefix key: `C-a`
+- Prefix key: `C-Space`
 - Config: `tmux/tmux.conf`
 - Plugin manager: tpack, a TPM-compatible replacement (git submodule at `tmux/plugins/tpm/`)
 - Plugins download to `tmux/plugins/<name>-<hash>/` (gitignored), so never hardcode plugin paths
@@ -128,7 +128,7 @@ git commit -m "feat(zsh): add new configuration"
    set -g @plugin 'author/plugin-name'
    ```
 2. Reload: `tmux source ~/.tmux.conf`
-3. Install: `prefix + I` (Ctrl-a + Shift-i)
+3. Install: `prefix + I` (Ctrl-Space + Shift-i)
 
 ### Installing Language Servers on a New Machine
 
