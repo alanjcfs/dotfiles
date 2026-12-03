@@ -2,6 +2,8 @@
 -- NEOVIM CONFIGURATION
 -- =============================================================================
 
+vim.g.maplocalleader = " "
+
 -- -----------------------------------------------------------------------------
 -- Plugin Management
 -- -----------------------------------------------------------------------------
@@ -57,6 +59,10 @@ keyset("n", "<leader>a", ":Ripgrep ", general_opts)
 keyset("n", "<leader>ev", ":sp $MYVIMRC<CR>", general_opts)
 keyset("n", "<leader>sv", ":so $MYVIMRC<CR>", general_opts)
 keyset("n", "<leader>l", ":buffers<CR>:b", general_opts)
+keyset("n", "<leader>u", ":UndotreeToggle<CR>", general_opts)
+keyset("n", "<leader>pu", ":Lazy update<CR>", general_opts)
+keyset("n", "<leader>pi", ":Lazy install<CR>", general_opts)
+keyset("n", "<leader>ps", ":Lazy sync<CR>", general_opts)
 -- Git keymaps live with vim-fugitive in lua/plugins/git.lua
 
 -- Silent keymaps
